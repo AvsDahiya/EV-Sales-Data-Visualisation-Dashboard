@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description"
+    content="An interactive data story analyzing the disparity between EV sales growth and public charging infrastructure rollout across 10 countries (2015-2023). Built with D3.js v7." />
+  <title>Charging Ahead: Are Nations Ready for the EV Revolution?</title>
+
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+
+
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+
+<body data-theme="dark">
+
+
+  <header id="site-header">
+    <div class="theme-toggle-wrap">
+      <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Switch to light mode"
+        aria-pressed="false" title="Toggle light and dark mode">
+        <span class="theme-toggle-icon" aria-hidden="true">🌙</span>
+        <span class="theme-toggle-thumb" aria-hidden="true"></span>
+        <span class="theme-toggle-icon" aria-hidden="true">☀️</span>
+      </button>
+    </div>
+    <div class="header-content">
+      <div class="header-badge">⚡ F20DV Group 8</div>
+      <h1 id="main-title">Charging Ahead</h1>
+      <p class="subtitle">Are Nations Ready for the EV Revolution?</p>
+    </div>
+    <div class="header-glow"></div>
+  </header>
+
+  <div id="timeline-island" class="timeline-island" aria-hidden="true">
+    <div class="timeline-island-shell">
+      <div class="timeline-island-top">
+        <button id="island-play-pause-btn" class="control-btn timeline-island-play" title="Play/Pause animation">
+          <span id="island-play-icon">▶</span>
+        </button>
+        <div class="timeline-island-slider-wrap">
+          <div class="timeline-island-meta">
+            <span class="timeline-island-label">Global Timeline</span>
+            <span id="island-year-display" class="timeline-island-year">2015</span>
+          </div>
+          <input type="range" id="island-year-slider" class="timeline-island-slider" min="2015" max="2023" value="2015"
+            step="1" aria-label="Floating global timeline year" />
+        </div>
+      </div>
+      <div class="vehicle-pill-group timeline-island-pills" id="island-vehicle-filter-group"
+        aria-label="Floating vehicle type filters">
+        <button type="button" class="vehicle-filter-pill active" data-vehicle="cars" aria-pressed="true">Cars</button>
+        <button type="button" class="vehicle-filter-pill active" data-vehicle="two_three_wheelers"
+          aria-pressed="true">2/3 Wheelers</button>
+        <button type="button" class="vehicle-filter-pill active" data-vehicle="vans" aria-pressed="true">Vans</button>
+        <button type="button" class="vehicle-filter-pill active" data-vehicle="buses" aria-pressed="true">Buses</button>
+        <button type="button" class="vehicle-filter-pill active" data-vehicle="trucks"
+          aria-pressed="true">Trucks</button>
+      </div>
+    </div>
+  </div>
+
+
+  <section id="narrative-intro" class="narrative-section">
+    <div class="narrative-container">
+      <div class="narrative-icon">🔌</div>
+      <h2>The Electric Shift</h2>
+      <p>
+        The electric vehicle revolution is accelerating globally — but is the
+        charging infrastructure keeping pace? As millions of EVs hit the roads,
+        the <strong>gap between vehicle sales and available charging points</strong>
+        reveals critical insights about which nations are truly ready for an
+        all-electric future.
+      </p>
+      <p>
+        Explore data from <strong>10 countries across 9 years (2015–2023)</strong>
+        to uncover where infrastructure leads, where it lags, and what that means
+        for urban planners, energy investors, and prospective EV buyers.
+      </p>
+      <div class="narrative-actions">
+        <span class="narrative-actions-label">Original dataset</span>
+        <a class="dataset-download-btn" href="data/ACTUAL_FULL_FINAL_DATASET.csv" download>
+          Export CSV
+        </a>
+      </div>
+      <div class="scroll-cue">
+        <span>Scroll to explore</span>
+        <div class="scroll-arrow">↓</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="map-feature-section">
+    <div class="chart-panel feature-map-panel" id="map-feature-panel">
+      <div class="panel-header map-panel-header">
+        <div class="map-panel-title">
+          <div>
+            <h3 class="panel-title">Global EV Landscape</h3>
+            <p class="panel-subtitle">Interactive market map with live EV and charger labels</p>
+          </div>
+        </div>
+        <div class="panel-header-actions panel-header-actions-map">
+          <div class="map-controls">
+            <select id="feature-map-year-select" class="map-dropdown" aria-label="Select map year"></select>
+            <select id="feature-map-country-select" class="map-dropdown" aria-label="Select map country"></select>
+          </div>
+          <div class="panel-info">
+            <button type="button" class="panel-info-trigger" aria-label="View Global EV Landscape guidance">i</button>
+            <div class="panel-info-popup" role="tooltip">
+              <p class="panel-info-eyebrow">How to read</p>
+              <p class="panel-info-body">Compare each selected year&apos;s EV totals and charger counts across the
+                highlighted markets, then click a country to isolate its label story.</p>
+              <p class="panel-info-observe"><strong>Point to observe:</strong> The biggest EV markets are not always the
+                countries with the healthiest charger balance.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="chart-wrapper map-wrapper" id="map-feature-container"></div>
+    </div>
+  </section>
+
+
+  <main id="dashboard" class="dashboard-grid">
+
+
+
+    <div class="chart-panel minipage full-width-panel" id="controls-panel">
+      <div class="panel-header">
+        <div class="panel-icon">⏱️</div>
+        <div>
+          <h3 class="panel-title">Global Timeline</h3>
+          <p class="panel-subtitle">Animate the overall data story and filter vehicle types</p>
+        </div>
+        <div class="panel-header-actions">
+          <div class="panel-info">
+            <button type="button" class="panel-info-trigger" aria-label="View Global Timeline guidance">i</button>
+            <div class="panel-info-popup" role="tooltip">
+              <p class="panel-info-eyebrow">How to read</p>
+              <p class="panel-info-body">Play or scrub the timeline to update every linked view, and use the vehicle
+                pills to control which stacks appear in EV Sales Composition.</p>
+              <p class="panel-info-observe"><strong>Point to observe:</strong> Changes in the vehicle mix alter how the
+                demand story should be interpreted in the downstream charts.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="chart-wrapper controls-wrapper">
+        <div class="controls-container">
+          <div class="controls-main-row">
+            <button id="play-pause-btn" class="control-btn" title="Play/Pause animation">
+              <span id="play-icon">▶</span>
+            </button>
+            <div class="slider-wrapper">
+              <input type="range" id="year-slider" min="2015" max="2023" value="2015" step="1" />
+              <div class="slider-labels">
+                <span>2015</span><span>'16</span><span>'17</span><span>'18</span>
+                <span>'19</span><span>'20</span><span>'21</span><span>'22</span><span>2023</span>
+              </div>
+            </div>
+            <div id="year-display" class="year-badge">2015</div>
+          </div>
+          <div class="vehicle-filter-row">
+            <div class="vehicle-filter-copy">
+              <span class="vehicle-filter-label">Vehicle Type Filters</span>
+              <p class="vehicle-filter-note">Use these pills to focus the composition and hierarchy views on the vehicle
+                types that matter most.</p>
+            </div>
+            <div class="vehicle-pill-group" id="vehicle-filter-group" aria-label="Vehicle type filters">
+              <button type="button" class="vehicle-filter-pill active" data-vehicle="cars"
+                aria-pressed="true">Cars</button>
+              <button type="button" class="vehicle-filter-pill active" data-vehicle="two_three_wheelers"
+                aria-pressed="true">2/3 Wheelers</button>
+              <button type="button" class="vehicle-filter-pill active" data-vehicle="vans"
+                aria-pressed="true">Vans</button>
+              <button type="button" class="vehicle-filter-pill active" data-vehicle="buses"
+                aria-pressed="true">Buses</button>
+              <button type="button" class="vehicle-filter-pill active" data-vehicle="trucks"
+                aria-pressed="true">Trucks</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    <div class="chart-panel minipage" id="map-panel">
+      <div class="panel-header">
+        <div>
+          <h3 class="panel-title">Global EV Landscape</h3>
+          <p class="panel-subtitle">Interactive 3D globe — Market share & charging density</p>
+        </div>
+        <div class="panel-header-actions">
+          <div class="panel-info">
+            <button type="button" class="panel-info-trigger" aria-label="View 3D globe guidance">i</button>
+            <div class="panel-info-popup" role="tooltip">
+              <p class="panel-info-eyebrow">How to read</p>
+              <p class="panel-info-body">Use the globe to compare geographic spread: bubble size emphasizes EV sales
+                scale while color intensity reflects adoption strength.</p>
+              <p class="panel-info-observe"><strong>Point to observe:</strong> Scale and market share do not peak in the
+                same places, so large bubbles are not always the most mature markets.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="chart-wrapper globe-wrapper" id="map-container"></div>
+    </div>
+
+    <div class="chart-panel minipage" id="area-panel">
+      <div class="panel-header">
+        <div class="panel-icon">📊</div>
+        <div>
+          <h3 class="panel-title">EV Sales Area Composition</h3>
+          <p class="panel-subtitle">Stacked area by vehicle type over time</p>
+        </div>
+        <div class="panel-header-actions">
+          <div class="panel-info">
+            <button type="button" class="panel-info-trigger"
+              aria-label="View EV Sales Area Composition guidance">i</button>
+            <div class="panel-info-popup" role="tooltip">
+              <p class="panel-info-eyebrow">How to read</p>
+              <p class="panel-info-body">Follow the stack thickness and use the legend or crosshair to identify which
+                vehicle type is driving the visible total in each year.</p>
+              <p class="panel-info-observe"><strong>Point to observe:</strong> Passenger cars dominate most years, but
+                smaller segments can still change the infrastructure demand mix.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="chart-wrapper" id="area-container"></div>
+    </div>
+
+    <div class="chart-panel minipage" id="bar-panel">
+      <div class="panel-header">
+        <div class="panel-icon">📶</div>
+        <div>
+          <h3 class="panel-title">EV Sales Bar Composition</h3>
+          <p class="panel-subtitle">Stacked bars by vehicle type and year</p>
+        </div>
+        <div class="panel-header-actions">
+          <div class="panel-info">
+            <button type="button" class="panel-info-trigger"
+              aria-label="View EV Sales Bar Composition guidance">i</button>
+            <div class="panel-info-popup" role="tooltip">
+              <p class="panel-info-eyebrow">How to read</p>
+              <p class="panel-info-body">Use the bar heights, legend, and crosshair readout to compare the yearly
+                vehicle mix in discrete steps rather than as a continuous flow.</p>
+              <p class="panel-info-observe"><strong>Point to observe:</strong> Smaller categories can stay visually
+                modest while still changing the mix at important moments in the timeline.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="chart-wrapper" id="bar-container"></div>
+    </div>
+
+    <div class="chart-panel minipage" id="radar-panel">
+      <div class="panel-header">
+        <div class="panel-icon">🕸️</div>
+        <div>
+          <h3 class="panel-title">Infrastructure Readiness</h3>
+          <p class="panel-subtitle">Multi-dimensional country comparison</p>
+        </div>
+        <div class="panel-header-actions">
+          <div class="panel-info">
+            <button type="button" class="panel-info-trigger"
+              aria-label="View Infrastructure Readiness guidance">i</button>
+            <div class="panel-info-popup" role="tooltip">
+              <p class="panel-info-eyebrow">How to read</p>
+              <p class="panel-info-body">Each spoke represents a readiness dimension, so larger and more balanced shapes
+                indicate countries that are strong across multiple conditions.</p>
+              <p class="panel-info-observe"><strong>Point to observe:</strong> A country can lead on EV adoption and
+                still pull inward on affordability, incentives, or charger adequacy.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="chart-body-controls">
+        <div id="radar-country-selector" class="country-selector"></div>
+      </div>
+      <div class="chart-wrapper" id="radar-container"></div>
+    </div>
+
+    <div class="chart-panel minipage" id="scatter-panel">
+      <div class="panel-header">
+        <div class="panel-icon">🏁</div>
+        <div>
+          <h3 class="panel-title">Infrastructure Pressure Ranking</h3>
+          <p class="panel-subtitle">EV sales per charging station ranked over time</p>
+        </div>
+        <div class="panel-header-actions">
+          <div class="panel-info">
+            <button type="button" class="panel-info-trigger"
+              aria-label="View Infrastructure Pressure Ranking guidance">i</button>
+            <div class="panel-info-popup" role="tooltip">
+              <p class="panel-info-eyebrow">How to read</p>
+              <p class="panel-info-body">Pressure mode ranks countries by EV sales per charging station, so larger
+                ratios mean more strain. Health mode flips the ordering, and the view toggle switches between
+                year-by-year bump ranks and a 2015 to current-year slope comparison.</p>
+              <p class="panel-info-observe"><strong>Point to observe:</strong> A country moving toward rank #1 in
+                Pressure mode is loading more EV demand onto each public charger over time.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="chart-body-controls">
+        <div id="scatter-toggle-controls" class="scatter-toggle-controls"></div>
+      </div>
+      <div class="chart-wrapper" id="scatter-container"></div>
+    </div>
+
+    <div class="chart-panel minipage" id="trend-panel">
+      <div class="panel-header">
+        <div class="panel-icon">📉</div>
+        <div>
+          <h3 class="panel-title">Adoption vs. Infrastructure</h3>
+          <p class="panel-subtitle">Tracking EV sales against charging station deployment</p>
+        </div>
+        <div class="panel-header-actions">
+          <div class="panel-info">
+            <button type="button" class="panel-info-trigger"
+              aria-label="View Adoption vs. Infrastructure guidance">i</button>
+            <div class="panel-info-popup" role="tooltip">
+              <p class="panel-info-eyebrow">How to read</p>
+              <p class="panel-info-body">Compare the EV sales curve against the charger deployment curve over the
+                selected period to see whether supply is keeping pace with demand.</p>
+              <p class="panel-info-observe"><strong>Point to observe:</strong> A widening gap between the two curves
+                indicates mounting infrastructure pressure.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="chart-wrapper" id="trend-container"></div>
+    </div>
+
+    <div class="chart-panel minipage" id="connected-panel">
+      <div class="panel-header">
+        <div class="panel-icon">🔀</div>
+        <div>
+          <h3 class="panel-title">Range Anxiety Trajectory</h3>
+          <p class="panel-subtitle">Connected scatterplot — market readiness analysis</p>
+        </div>
+        <div class="panel-header-actions">
+          <div class="panel-info">
+            <button type="button" class="panel-info-trigger"
+              aria-label="View Range Anxiety Trajectory guidance">i</button>
+            <div class="panel-info-popup" role="tooltip">
+              <p class="panel-info-eyebrow">How to read</p>
+              <p class="panel-info-body">Look for the trajectory angle as each country moves through time.</p>
+              <p class="panel-info-observe"><strong>Point to observe:</strong> <span class="panel-info-signal-danger">↑
+                  Steep Vertical:</span> sales booming, infra lagging. <span class="panel-info-signal-good">↗
+                  Diagonal:</span> balanced rollout.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="chart-wrapper" id="connected-container"></div>
+    </div>
+
+    <div class="chart-panel minipage" id="sunburst-panel">
+      <div class="panel-header">
+        <div class="panel-icon">☀️</div>
+        <div>
+          <h3 class="panel-title">EV Market Sunburst</h3>
+          <p class="panel-subtitle">Country-to-vehicle sales hierarchy</p>
+        </div>
+        <div class="panel-header-actions">
+          <div class="panel-info">
+            <button type="button" class="panel-info-trigger" aria-label="View EV Market Sunburst guidance">i</button>
+            <div class="panel-info-popup" role="tooltip">
+              <p class="panel-info-eyebrow">How to read</p>
+              <p class="panel-info-body">The inner ring shows country share, while the outer ring splits each market
+                into its vehicle categories for the active year.</p>
+              <p class="panel-info-observe"><strong>Point to observe:</strong> Large country slices can still carry very
+                different outer-ring mixes, revealing different infrastructure priorities.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="chart-wrapper" id="sunburst-container"></div>
+    </div>
+
+    <div class="chart-panel minipage" id="treemap-panel">
+      <div class="panel-header">
+        <div class="panel-icon">🧩</div>
+        <div>
+          <h3 class="panel-title">EV Market Treemap</h3>
+          <p class="panel-subtitle">Country and vehicle type hierarchy</p>
+        </div>
+        <div class="panel-header-actions">
+          <div class="panel-info">
+            <button type="button" class="panel-info-trigger" aria-label="View EV Market Treemap guidance">i</button>
+            <div class="panel-info-popup" role="tooltip">
+              <p class="panel-info-eyebrow">How to read</p>
+              <p class="panel-info-body">Each country block is subdivided by vehicle type, so rectangle area shows where
+                the active year&apos;s EV volume is concentrated.</p>
+              <p class="panel-info-observe"><strong>Point to observe:</strong> Similar total market sizes can hide very
+                different internal mixes once the hierarchy is unpacked.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="chart-wrapper" id="treemap-container"></div>
+    </div>
+
+    <div class="chart-panel minipage full-width-panel" id="bev-phev-panel">
+      <div class="panel-header">
+        <div class="panel-icon">🔋</div>
+        <div>
+          <h3 class="panel-title">BEV vs. PHEV Transition</h3>
+          <p class="panel-subtitle">BEV-share transition line chart over time</p>
+        </div>
+        <div class="panel-header-actions">
+          <div class="panel-info">
+            <button type="button" class="panel-info-trigger"
+              aria-label="View BEV vs. PHEV Transition guidance">i</button>
+            <div class="panel-info-popup" role="tooltip">
+              <p class="panel-info-eyebrow">How to read</p>
+              <p class="panel-info-body">Each line tracks the BEV share of total plug-in sales over time, so higher
+                positions indicate a stronger shift toward full electrification over PHEVs.</p>
+              <p class="panel-info-observe"><strong>Point to observe:</strong> Countries moving upward are becoming more
+                charging-dependent because a larger share of their plug-in market is fully electric.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="chart-wrapper" id="bev-phev-container"></div>
+    </div>
+
+    <div class="chart-panel minipage full-width-panel" id="insights-panel">
+      <div class="panel-header">
+        <div class="panel-icon">💡</div>
+        <div>
+          <h3 class="panel-title">Key Insights</h3>
+          <p class="panel-subtitle">What the data tells us</p>
+        </div>
+      </div>
+      <div class="chart-wrapper insights-wrapper">
+        <div class="insights-grid">
+          <div class="insight-card">
+            <h4>Scale Isn’t Readiness</h4>
+            <p>The maps and hierarchy views show that the biggest EV markets are not automatically the most balanced
+              ones. Scale, charger coverage, and readiness still diverge sharply across the 10-country sample.</p>
+          </div>
+          <div class="insight-card">
+            <h4>Pressure Ranking Makes Strain Comparable</h4>
+            <p>The pressure-ranking bump and slope views turn EVs per charger into a direct leaderboard, making it
+              easier to see which countries are carrying the heaviest charging strain and whether that rank is improving
+              or worsening.</p>
+          </div>
+          <div class="insight-card">
+            <h4>Vehicle Mix Changes What Countries Need</h4>
+            <p>The composition, sunburst, and treemap views show why charger strategy cannot be one-size-fits-all.
+              Passenger-car-heavy markets, 2/3-wheel growth, and commercial segments all imply different network needs.
+            </p>
+          </div>
+          <div class="insight-card">
+            <h4>Readiness Is Multi-Dimensional</h4>
+            <p>The radar comparison ties together market share, charger density, incentives, electricity prices,
+              adequacy, and CO₂ reduction. Countries can lead on adoption yet still pull inward on one weak readiness
+              dimension.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="chart-panel minipage full-width-panel" id="storyline-panel">
+      <div class="panel-header">
+        <div class="panel-icon">📚</div>
+        <div>
+          <h3 class="panel-title">Overall Storyline</h3>
+          <p class="panel-subtitle">How the full dashboard explains EV growth, infrastructure pressure, and market
+            readiness</p>
+        </div>
+      </div>
+      <div class="chart-wrapper storyline-wrapper">
+        <div class="storyline-lead">
+          Across the 10-country sample, total EV volume rises from roughly <strong>3.3 million in 2015</strong> to
+          <strong>21.4 million in 2023</strong>, while public charging stations increase from about <strong>95.8
+            thousand</strong> to <strong>205.3 thousand</strong>. That mismatch is the central story of the dashboard:
+          adoption is accelerating much faster than the public infrastructure needed to make that growth feel
+          convenient, equitable, and resilient, and the new pressure-ranking view makes that strain comparable country
+          by country.
+        </div>
+        <div class="storyline-highlights">
+          <div class="storyline-highlight">
+            <span class="storyline-highlight-value">10</span>
+            <span class="storyline-highlight-label">countries compared</span>
+          </div>
+          <div class="storyline-highlight">
+            <span class="storyline-highlight-value">2015–2023</span>
+            <span class="storyline-highlight-label">shared timeline</span>
+          </div>
+          <div class="storyline-highlight">
+            <span class="storyline-highlight-value">90</span>
+            <span class="storyline-highlight-label">country-year observations</span>
+          </div>
+          <div class="storyline-highlight">
+            <span class="storyline-highlight-value">5</span>
+            <span class="storyline-highlight-label">vehicle segments tracked</span>
+          </div>
+        </div>
+        <div class="storyline-grid">
+          <article class="storyline-card">
+            <h4>The Narrative Arc</h4>
+            <p>The maps establish the global frame first: they show where the main EV markets are, how those markets are
+              distributed geographically, and where charger counts do or do not keep up with visible EV scale. The
+              shared timeline then synchronises the rest of the dashboard, while the pressure-ranking module turns the
+              infrastructure story into a direct country-by-country comparison instead of a purely visual inference.</p>
+          </article>
+          <article class="storyline-card">
+            <h4>Why These Visualisations Were Chosen</h4>
+            <p>The stacked area and stacked bars explain composition across time, while the sunburst and treemap unpack
+              the same EV totals into country and vehicle hierarchies. That matters because the 2023 mix is not only
+              large, it is uneven: cars account for about <strong>11.6 million</strong> units in the sample, while 2/3
+              wheelers add another <strong>9.4 million</strong>. The radar translates volume into readiness across six
+              dimensions, and the pressure-ranking bump/slope view translates the same sales and charger counts into an
+              explicit infrastructure-strain ranking.</p>
+          </article>
+          <article class="storyline-card">
+            <h4>What The Middle Grid Says About The Data</h4>
+            <p>Infrastructure Pressure Ranking, Adoption vs. Infrastructure, and Range Anxiety Trajectory are the causal
+              core of the story. They link the same demand and charger data in three different ways: one shows relative
+              rank and rank movement, one shows time-series separation, and one shows trajectory angle. When a country
+              moves toward rank #1 in pressure mode, opens a larger sales-versus-chargers gap, and climbs vertically
+              faster than rightward, the message is consistent across all three views: EV demand is rising faster than
+              charging access.</p>
+          </article>
+          <article class="storyline-card">
+            <h4>How Target Audiences Can Use It</h4>
+            <p>Policy teams can spot where incentives are driving sales without enough public charging follow-through,
+              then check whether the same country is drifting upward in the pressure ranking. Grid planners and
+              utilities can use the composition and trajectory views to anticipate where extra load, peak charging
+              demand, or corridor stress is likely to build next. Investors and charging-network operators can compare
+              which markets look large but under-served, and which are smaller yet more mature and balanced.</p>
+          </article>
+          <article class="storyline-card">
+            <h4>Overall Claim From The Dashboard</h4>
+            <p>The dashboard does not argue that EV adoption is weak; it shows the opposite. The stronger claim is that
+              <strong>growth alone is not readiness</strong>. Countries can look dominant on total sales, but the linked
+              views reveal whether they are actually building enough infrastructure, where they sit in the
+              EVs-per-charger pressure ranking, whether their readiness radar is balanced, and whether they are reducing
+              the behavioural risk of range anxiety at the same pace.
+            </p>
+          </article>
+          <article class="storyline-card">
+            <h4>Future Work And Implications</h4>
+            <p>The next step is to connect this market story to electrical demand more directly: charger speed mix,
+              urban versus corridor coverage, temporal charging peaks, renewable availability, and local grid
+              constraints. That would turn the dashboard from a readiness explainer into a planning tool for the next
+              phase of the EV market, where the limiting factor is less about selling vehicles and more about powering
+              them reliably at scale.</p>
+          </article>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+
+  <div id="tooltip" class="tooltip"></div>
+
+
+  <footer id="site-footer">
+    <div class="footer-content">
+      <p>F20DV Data Visualisation &amp; Analytics — Group 8 Project</p>
+      <p class="footer-sub">
+        Built with <a href="https://d3js.org/" target="_blank" rel="noopener">D3.js v7</a>
+        · Data: 10 Countries, 2015–2023
+      </p>
+    </div>
+  </footer>
+
+
+
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+
+  <script src="https://unpkg.com/topojson-client@3"></script>
+
+
+  <script src="js/dataLoader.js"></script>
+  <script src="js/interactiveMap2d.js"></script>
+  <script src="js/choroplethBubble.js"></script>
+  <script src="js/stackedArea.js"></script>
+  <script src="js/sunburstChart.js"></script>
+  <script src="js/treemapChart.js"></script>
+  <script src="js/bevPhevTransition.js"></script>
+  <script src="js/radarChart.js"></script>
+  <script src="js/scatterRace.js"></script>
+  <script src="js/dualAxisTrend.js"></script>
+  <script src="js/connectedScatter.js"></script>
+  <script src="js/insightsPanel.js"></script>
+  <script src="js/main.js"></script>
+
+</body>
+
+</html>
